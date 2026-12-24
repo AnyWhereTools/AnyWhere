@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 5,
+  "uiApiVersion": 1,
+  "name": "TAPD Bug 提醒",
+  "author": "AnyWhere",
+  "description": "只读检查分配给我的 TAPD 缺陷。开启后按本地时间自动检查，默认每 30 秒一次。",
+  "icon": "ladybug.fill",
+  "actions": [{
+    "id": "tapd",
+    "title": "TAPD Bug 提醒",
+    "contextMenu": false,
+    "launcher": { "keywords": ["tapd", "bug", "缺陷提醒"] },
+    "ui": { "entry": "index.html", "height": 650 },
+    "settings": [{ "key": "TOKEN", "title": "TAPD 个人访问令牌", "type": "password", "required": true }],
+    "capabilities": ["polling", "task.run", "notifications"],
+    "script": "request.zsh",
+    "timeoutSeconds": 9,
+    "commands": {
+      "entry": "worker.html",
+      "storageKeys": ["snapshot"],
+      "poll": "check",
+      "notification": "respond",
+      "operations": {
+        "check": {
+          "description": "读取待办并同步提醒",
+          "inputSchema": { "type": "object" },
+          "readOnly": false
+        },
+        "test": {
+          "description": "验证账号及项目访问权限",
+          "inputSchema": { "type": "object" },
+          "readOnly": false
+        },
+        "respond": {
+          "description": "稍后提醒或查看 TAPD 缺陷",
+          "inputSchema": { "type": "object" },
+          "readOnly": false
+        }
+      }
+    }
+  }]
+}

@@ -86,6 +86,7 @@ struct PackConfigurationForm: View {
     private func save() {
         do {
             try PackConfiguration.store().save(actionID: actionID, fields: fields, values: values)
+            PluginCommandRuntime.shared.configurationChanged(actionID)
             isError = false; message = String(localized: "packConfig.saved")
         } catch { show(error) }
     }
@@ -93,6 +94,7 @@ struct PackConfigurationForm: View {
     private func clear() {
         do {
             try PackConfiguration.store().clear(actionID: actionID, fields: fields)
+            PluginCommandRuntime.shared.configurationChanged(actionID)
             values = Dictionary(uniqueKeysWithValues: fields.map { ($0.key, $0.initialValue) })
             isError = false; message = String(localized: "packConfig.cleared")
         } catch { show(error) }

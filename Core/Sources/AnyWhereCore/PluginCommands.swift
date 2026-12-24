@@ -14,6 +14,7 @@ public struct PackCommands: Codable, Equatable, Sendable {
     public var operations: [String: PackCommand]
     public var reconcile: String?
     public var notification: String?
+    public var poll: String?
 
     public func validate() throws {
         guard PackManifest.isSafeRelativeScriptPath(entry), ["html", "htm"].contains(URL(fileURLWithPath: entry).pathExtension),
@@ -26,7 +27,7 @@ public struct PackCommands: Codable, Equatable, Sendable {
             try PluginJSONSchema.check(command.inputSchema, objectRoot: true)
             if let output = command.outputSchema { try PluginJSONSchema.check(output) }
         }
-        for name in [reconcile, notification].compactMap({ $0 }) where operations[name] == nil {
+        for name in [reconcile, notification, poll].compactMap({ $0 }) where operations[name] == nil {
             throw PluginError(.invalidArguments, "Command handler is not declared: \(name)")
         }
     }
