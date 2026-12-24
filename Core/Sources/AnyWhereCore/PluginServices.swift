@@ -96,6 +96,7 @@ public final class PluginServiceStore {
         var links: [PluginLink] = []
         var reminders: [PluginReminder] = []
         var presented: [String: Double]?
+        var polling: PluginPolling?
     }
     private let file: PluginJSONFile<State>
     public init(directory: URL) {
@@ -106,6 +107,15 @@ public final class PluginServiceStore {
               id.unicodeScalars.allSatisfy({ CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_").contains($0) }) else {
             throw PluginError(.invalidArguments, "Expected a stable alphanumeric entry ID.")
         }
+    }
+    public func polling() throws -> PluginPolling {
+        let config = try file.read().polling ?? PluginPolling()
+        try config.validate()
+        return config
+    }
+    public func setPolling(_ config: PluginPolling) throws {
+        try config.validate()
+        try file.update { $0.polling = config }
     }
     public func links() throws -> [PluginLink] { try file.read().links }
     public func reminders() throws -> [PluginReminder] { try file.read().reminders }

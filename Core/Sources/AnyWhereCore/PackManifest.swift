@@ -136,6 +136,13 @@ public struct PackManifest: Codable, Equatable, Sendable {
             } else if action.ui == nil && action.commands == nil {
                 throw ValidationError.invalidScriptPath(id: id, path: "")
             }
+            let polls = action.capabilities.contains(.polling)
+            guard polls == (action.commands?.poll != nil),
+                  !polls || (action.launcher != nil && action.ui != nil && !action.contextMenu && action.mcp == nil
+                    && action.commands?.poll != action.commands?.reconcile
+                    && action.commands?.poll != action.commands?.notification) else {
+                throw ValidationError.invalidUI(id: id)
+            }
             if let commands = action.commands {
                 guard schemaVersion >= 5 else { throw ValidationError.invalidUI(id: id) }
                 if action.ui == nil && action.script == nil && (action.contextMenu || action.launcher != nil) { throw ValidationError.invalidUI(id: id) }
