@@ -44,6 +44,8 @@ xcodebuild -project AnyWhere.xcodeproj -scheme AnyWhere -destination 'platform=m
 
 完整 `OfficialPluginTests` 需要在主工程同级目录检出 `anywhere-json-tools`、`anywhere-quicklinks`、`anywhere-todo`；只测试 Todo 时可使用[通知指南中的选定测试命令](docs/plugin-notifications.zh.md#自动化与交互验收)。系统通知送达检查需要系统授权；真实通知中心按钮点击需另行验收。当前 CI 不运行这些宿主集成测试。
 
+运行 `PluginPollingTests` 前，在主工程同级目录检出 [anywhere-tapd-reminder](https://github.com/AnyWhereTools/anywhere-tapd-reminder)。测试使用本地模拟响应，无需个人令牌。
+
 ## 国际化
 
 界面使用 **String Catalog** 和**抽象 key**，源语言是英语：

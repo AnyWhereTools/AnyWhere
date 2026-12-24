@@ -221,6 +221,14 @@ UTI 是 macOS 的统一类型标识。这里采用 `UTType` 的类型包含关�
 
 Xlog Decoder 的[清单](../examples/xlog-decoder-pack/manifest.json)将 `PRIVATE_KEY` 声明为 `password`，[脚本](../examples/xlog-decoder-pack/actions/decode-xlog.zsh)通过 `"${ANYWHERE_CONFIG_PRIVATE_KEY-}"` 读取。清单只描述字段，不包含真实私钥。用户填写一次后，脚本直接调用包内解码器，不再逐次弹出输入框。
 
+### 后台轮询
+
+参考 [TAPD Bug 提醒](https://github.com/AnyWhereTools/anywhere-tapd-reminder/blob/main/README.zh.md)。使用 schema 5、`uiApiVersion: 1`，声明 `launcher`、`ui`、`contextMenu: false` 和 `polling` 能力，`commands.poll` 指向已声明的命令。轮询动作不导出 MCP。启用搜索入口并完成必填配置后，默认全天每 30 秒检查。关闭工具页面可继续运行，停用入口或退出宿主即停止。
+
+页面通过 `anywhere.polling.status()` 读取状态与 `config`，通过 `configure(config)` 保存完整配置。字段为 `enabled`、`interval`（30～180 整秒）、`limited`、`start` 和 `end`（本地午夜起的分钟数）、`weekdays`（周日 1 至周六 7）及非敏感的 `options` 对象。时段包含开始，不含结束，跨天按开始日计算。只声明一个密码字段时可用 `credentials()` 打开原生安全输入框。手动 `check()` 可在时段外运行。
+
+宿主向命令传入 `{manual,refresh,options}`，首次运行和凭据变更后应刷新账号。命令可返回 `{pause:true}` 暂停或 `{retryAfter:300}` 延迟重试。任务在包内串行运行，单次命令上限 20 秒，执行完再计算下次检查时间。定时命令不能通过普通 `commands.invoke` 直接调用。
+
 <a id="script-environment-contract"></a>
 
 ## 脚本环境契约

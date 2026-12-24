@@ -25,6 +25,7 @@ final class PluginSession: NSObject, ObservableObject, WKScriptMessageHandlerWit
     private lazy var documents = PluginDocuments(directory: PluginServices.directory(entry))
     private let notificationServices: PluginServices
     private let commandOperation: String?
+    var isPolling: Bool { commandOperation != nil && commandOperation == entry.definition.commands?.poll }
     private let commandRuntime: PluginCommandRuntime
     private let commandAuthorization: @MainActor () throws -> Void
     private var storageObserver: NSObjectProtocol?
@@ -221,6 +222,7 @@ final class PluginSession: NSObject, ObservableObject, WKScriptMessageHandlerWit
                 response = values.map(\.fingerprint)
             case "commands.invoke":
                 guard commandOperation == nil, let operation = params["operation"] as? String else { throw PluginError(.denied, "Nested command calls are not permitted.") }
+                guard operation != entry.definition.commands?.poll else { throw PluginError(.denied, "Use polling.check().") }
                 let input = try value(params["params"] ?? [:])
                 replyAsync(replyHandler) { try self.encoded(await self.commandRuntime.invoke(entry: self.entry, operation: operation, params: input)) }; return
             case "documents.dirty", "documents.open", "documents.read", "documents.begin", "documents.append", "documents.finish", "documents.cancel":
@@ -247,6 +249,40 @@ final class PluginSession: NSObject, ObservableObject, WKScriptMessageHandlerWit
                 try require(.launcherEntries)
                 guard let link = try PluginServices.store(entry).links().first(where: { $0.id == params["id"] as? String }) else { throw PluginError(.invalidArguments, "Website no longer exists.") }
                 guard NSWorkspace.shared.open(try link.destination(argument: params["argument"] as? String ?? "")) else { throw PluginError(.failed, "Could not open browser.") }
+            case "polling.status", "polling.configure", "polling.check", "polling.credentials":
+                try require(.polling)
+                guard commandOperation == nil, let poller = commandRuntime.poller(for: entry) else {
+                    throw PluginError(.denied, "Enable the launcher to manage polling.")
+                }
+                if method == "polling.check" {
+                    replyAsync(replyHandler) { try await poller.check(manual: true); return try poller.status() }
+                    return
+                }
+                if method == "polling.configure" {
+                    try poller.configure(decode(params["config"] ?? [:], as: PluginPolling.self))
+                }
+                if method == "polling.credentials" {
+                    let fields = entry.definition.settings
+                    guard fields.count == 1, let field = fields.first, field.type == .password else {
+                        throw PluginError(.denied, "Expected a single password setting.")
+                    }
+                    let alert = NSAlert()
+                    alert.messageText = entry.definition.title
+                    alert.informativeText = field.title
+                    let input = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 24))
+                    alert.accessoryView = input
+                    alert.window.initialFirstResponder = input
+                    alert.addButton(withTitle: String(localized: "packConfig.save"))
+                    alert.addButton(withTitle: String(localized: "general.cancel"))
+                    let choice = alert.runModal()
+                    if PluginLauncherController.shared.session === self { PluginLauncherController.shared.show() }
+                    if choice == .alertFirstButtonReturn, !closed, commandRuntime.poller(for: entry) === poller {
+                        try PackConfiguration.store().save(actionID: entry.id, fields: fields,
+                            values: [field.key: input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)])
+                        commandRuntime.configurationChanged(entry.id)
+                    }
+                }
+                response = try poller.status()
             case "notifications.status":
                 try require(.notifications)
                 replyAsync(replyHandler) { await self.notificationServices.status() }; return
@@ -480,6 +516,8 @@ final class PluginSession: NSObject, ObservableObject, WKScriptMessageHandlerWit
           status: () => request('notifications.status'), replace: reminders => request('notifications.replace', {reminders})},
         workflow: {context: () => request('workflow.context'), complete: output => request('workflow.complete', {output})},
         config: {get: () => request('config.get')},
+        polling: {status: () => request('polling.status'), configure: config => request('polling.configure', {config}),
+          check: () => request('polling.check'), credentials: () => request('polling.credentials')},
         storage: {get: key => request('storage.get', {key}), set: (key, value) => request('storage.set', {key, value}), remove: key => request('storage.remove', {key})},
         clipboard: {writeText: text => request('clipboard.writeText', {text})},
         tasks: {run: async input => {
