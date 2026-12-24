@@ -1,17 +1,30 @@
-# AnyWhere
+<div align="center">
+  <img src="App/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="104" alt="AnyWhere">
+  <h1>AnyWhere</h1>
+  <p><strong>在 Mac 上快速启动应用、运行插件，自定义 Finder 右键菜单。</strong></p>
+  <p><a href="README.md">English</a> · 简体中文</p>
+  <p>
+    <a href="https://github.com/AnyWhereTools/AnyWhere/releases/latest"><strong>下载最新版</strong></a> &nbsp; · &nbsp;
+    <a href="https://github.com/AnyWhereTools/anywhere-bazaar">插件集市</a> &nbsp; · &nbsp;
+    <a href="docs/README.zh.md">开发者文档</a> &nbsp; · &nbsp;
+    <a href="docs/mcp.zh.md">本机 MCP</a>
+  </p>
+  <p><sub>macOS 13+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; MIT</sub></p>
+</div>
 
-**集快捷启动、插件工具和 Finder 右键管理于一体的 macOS 应用，支持本机 MCP 调用。**
+按下 <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>Space</kbd>，即可搜索应用、脚本和插件。你也可以让本机 MCP 客户端调用已明确授权的插件命令。
 
-[English](README.md) · 简体中文
+## [v0.1.1](https://github.com/AnyWhereTools/AnyWhere/releases/tag/v0.1.1) 新功能
 
-[插件集市](https://github.com/AnyWhereTools/anywhere-bazaar) · [开发者文档](docs/README.zh.md) · [本机 MCP](docs/mcp.zh.md) · [版本发布](https://github.com/AnyWhereTools/AnyWhere/releases)
+**插件后台轮询**让插件在页面关闭后也能按计划检查更新，只需保持 AnyWhere 运行。检查间隔可设为 **30 秒至 3 分钟**，还可选择每周运行的日期和每天的起止时间。时段按本地时间计算，支持跨午夜。
 
-AnyWhere 把应用、脚本和插件工具放进同一个键盘操作入口。按 `Control+Option+Space` 搜索并打开工具，管理 Finder 右键动作，也可以让 MCP 客户端调用你明确授权的插件命令。插件可提供独立界面、本地数据、提醒和搜索首页摘要，无需另做一个原生 App。
+**[TAPD Bug 提醒](https://github.com/AnyWhereTools/anywhere-tapd-reminder/blob/main/README.zh.md)** 已上架插件集市。Bug 新分配给你、转交给你或重新打开时，可以通过 AnyWhere 浮窗或 macOS 系统通知接收提醒。
 
-项目采用 **MIT** 协议，基于 **SwiftUI + Finder Sync + WebKit**，最低支持 **macOS 13 Ventura**，界面支持 **English / 简体中文**。主 App 非沙盒，Finder 扩展运行在沙盒中。
-下文介绍当前源码能力；使用安装包时，请同时查看对应版本的发布说明。
+1. 在「扩展包」中安装「TAPD Bug 提醒」，启用「搜索」入口。
+2. 搜索 `tapd`，填写个人访问令牌并测试连接。令牌在本机加密保存。
+3. 在「监控项目」中勾选项目（默认全选），设置检查时段并保存。首次检查只记录已有待办，不弹出历史提醒。
 
----
+开发者可参考[后台轮询接口](docs/pack-spec.zh.md#后台轮询)，为自己的插件添加定时检查。
 
 ## 能做什么
 
@@ -36,6 +49,7 @@ AnyWhere 把应用、脚本和插件工具放进同一个键盘操作入口。�
 
 | 插件 | 用途 |
 | --- | --- |
+| [TAPD Bug 提醒](https://github.com/AnyWhereTools/anywhere-tapd-reminder/blob/main/README.zh.md) | 按项目和工作时段监控分配给自己的 Bug |
 | [Todo](https://github.com/AnyWhereTools/anywhere-todo) | 待办列表、截止日期与提醒 |
 | [JSON Tools](https://github.com/AnyWhereTools/anywhere-json-tools) | JSON 编辑、格式化与草稿保存 |
 | [Quicklinks](https://github.com/AnyWhereTools/anywhere-quicklinks) | 网站搜索与 URL 模板快捷入口 |
@@ -135,9 +149,9 @@ AnyWhere 把应用、脚本和插件工具放进同一个键盘操作入口。�
 
 ## 安装 / 从源码构建
 
-环境：macOS 13+、Xcode 26+（可选的 Liquid Glass 背景需要 macOS 26 SDK）、Homebrew（安装 `xcodegen`）。
+**安装应用**需要 macOS 13 或更高版本。下载[最新版 DMG](https://github.com/AnyWhereTools/AnyWhere/releases/latest)，打开后将 AnyWhere 拖入「应用程序」文件夹。v0.1.1 采用临时签名，未经 Apple 公证，不支持 Sparkle 自动更新。
 
-安装包发布后可从 [GitHub Releases](https://github.com/AnyWhereTools/AnyWhere/releases) 获取，安装前请查看对应版本的签名与公证说明。
+**从源码构建**需要 Xcode 26 或更高版本和 Homebrew（用于安装 `xcodegen`）。可选的 Liquid Glass 背景需要 macOS 26 SDK。
 
 ```bash
 make bootstrap   # 安装 xcodegen + 拷贝本地签名配置
@@ -174,6 +188,8 @@ AnyWhere 使用独立的 `com.anywhere.app` 标识，配置保存在
 详见[扩展包规范：脚本环境契约](docs/pack-spec.zh.md#script-environment-contract)。
 
 ## 架构
+
+AnyWhere 使用 SwiftUI 构建菜单栏应用，通过 Finder Sync 提供右键菜单，使用 WebKit 加载插件页面。
 
 | Target | 形态 | 沙盒 | 职责 |
 |--------|------|------|------|

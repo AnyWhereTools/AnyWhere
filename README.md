@@ -1,21 +1,33 @@
-# AnyWhere
+<div align="center">
+  <img src="App/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="104" alt="AnyWhere">
+  <h1>AnyWhere</h1>
+  <p><strong>Launch apps, run plugins and customize your Finder context menu on macOS.</strong></p>
+  <p>English · <a href="README.zh.md">简体中文</a></p>
+  <p>
+    <a href="https://github.com/AnyWhereTools/AnyWhere/releases/latest"><strong>Download</strong></a> &nbsp; · &nbsp;
+    <a href="https://github.com/AnyWhereTools/anywhere-bazaar">Plugin Bazaar</a> &nbsp; · &nbsp;
+    <a href="docs/README.md">Developer docs</a> &nbsp; · &nbsp;
+    <a href="#local-mcp-and-plugin-commands">Local MCP</a>
+  </p>
+  <p><sub>macOS 13+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; MIT</sub></p>
+</div>
 
-**A macOS launcher, plugin host and Finder context-menu manager — with local MCP access.**
+Press <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>Space</kbd> to search apps, scripts and plugins.
+You can also let local MCP clients run plugin commands you explicitly authorize.
 
-English · [简体中文](README.zh.md)
+## What's new in [v0.1.1](https://github.com/AnyWhereTools/AnyWhere/releases/tag/v0.1.1)
 
-[Plugins](https://github.com/AnyWhereTools/anywhere-bazaar) · [Developer docs](docs/README.md) · [Local MCP guide (Chinese)](docs/mcp.zh.md) · [Releases](https://github.com/AnyWhereTools/AnyWhere/releases)
+**Background polling** lets plugins check for updates while AnyWhere is running, even after you close the plugin panel.
+Set an interval from **30 seconds to 3 minutes**, choose the days and set local start and end times. The schedule can span midnight.
 
-AnyWhere brings apps, scripts and plugin tools into one keyboard-driven workspace. Search
-with `Control+Option+Space`, open custom tool pages, manage Finder actions, and let MCP clients
-call explicitly authorized plugin commands. Plugins can add persistent data, reminders and
-search-home summaries without building a native app.
+**[TAPD Bug Reminders](https://github.com/AnyWhereTools/anywhere-tapd-reminder)** is available in the Plugin Bazaar.
+Get an AnyWhere panel or a macOS notification when a bug is assigned to you, transferred to you or reopened.
 
-Open source under **MIT**, built with **SwiftUI + Finder Sync + WebKit**, for **macOS 13 Ventura+**.
-The main app runs outside the sandbox; the Finder extension is sandboxed. UI in **English / 简体中文**.
-The features below describe the current source; check release notes for availability in a packaged build.
+1. Install **TAPD Bug 提醒** from **Extension Packs** and enable its **Search** entry.
+2. Search for `tapd`, enter your personal access token and test the connection. AnyWhere encrypts the token locally.
+3. Select projects (all by default), set the schedule and save. The first check records existing bugs without sending alerts.
 
----
+See [the polling API](docs/pack-spec.md#background-polling) to add scheduled checks to your own plugin.
 
 ## What you can do
 
@@ -32,7 +44,7 @@ Import reviewed plugins from Git repositories or local folders, then enable only
 
 ## Get started
 
-1. [Build and launch AnyWhere](#install--build-from-source), then complete onboarding. Enable the Finder extension to use context-menu actions.
+1. [Install or build AnyWhere](#install--build-from-source), then complete onboarding. Enable the Finder extension to use context-menu actions.
 2. Open **Extension Packs** and browse the [Bazaar](https://github.com/AnyWhereTools/anywhere-bazaar), or import a Git URL / local folder. Review the files before installing.
 3. Enable the desired **Search** or **Context Menu** entries in pack details; these switches are independent and start disabled.
 4. Press `Control+Option+Space`, search for a tool, and press Return. Configure plugin settings, summaries or MCP access as needed.
@@ -41,6 +53,7 @@ Import reviewed plugins from Git repositories or local folders, then enable only
 
 | Plugin | Use it for |
 | --- | --- |
+| [TAPD Bug Reminders](https://github.com/AnyWhereTools/anywhere-tapd-reminder) | Monitor assigned bugs in selected projects during your working hours |
 | [Todo](https://github.com/AnyWhereTools/anywhere-todo) | Task lists, deadlines and reminders |
 | [JSON Tools](https://github.com/AnyWhereTools/anywhere-json-tools) | JSON editing, formatting and persistent drafts |
 | [Quicklinks](https://github.com/AnyWhereTools/anywhere-quicklinks) | Searchable websites and URL templates |
@@ -204,10 +217,10 @@ importing them. Current plugin discovery uses the [Bazaar registry](https://gith
 
 ## Install / build from source
 
-Requirements: macOS 13+, Xcode 26+ (macOS 26 SDK for the optional Liquid Glass background), Homebrew (for `xcodegen`).
+**Install** the [latest DMG](https://github.com/AnyWhereTools/AnyWhere/releases/latest) on macOS 13 or later. Open the disk image and drag AnyWhere into Applications.
+The v0.1.1 build is ad-hoc signed and has no Apple notarization or Sparkle automatic updates.
 
-Packaged downloads, when available, are listed under [GitHub Releases](https://github.com/AnyWhereTools/AnyWhere/releases).
-Check each release's signing and notarization notes before installing.
+**Build from source** with Xcode 26+ (macOS 26 SDK for the optional Liquid Glass background) and Homebrew (for `xcodegen`).
 
 ```bash
 make bootstrap   # install xcodegen + copy the local signing config
@@ -250,6 +263,8 @@ Every script (preset or pack) is run under `/bin/zsh` with:
 | exit non-`0` | failure; stderr surfaced in “Recent Executions” + a notification |
 
 ## Architecture
+
+AnyWhere uses SwiftUI for the menu-bar app, Finder Sync for context menus and WebKit for plugin pages.
 
 | Target | What | Sandbox | Responsibility |
 |--------|------|---------|----------------|
