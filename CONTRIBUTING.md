@@ -54,6 +54,8 @@ xcodebuild -project AnyWhere.xcodeproj -scheme AnyWhere -destination 'platform=m
 
 The full `OfficialPluginTests` suite needs sibling checkouts of `anywhere-json-tools`, `anywhere-quicklinks` and `anywhere-todo`. For Todo alone, use the [selected notification tests](docs/plugin-notifications.md#5-test-with-todo). System-delivery checks need notification authorization; actual Notification Center button clicks require separate acceptance testing. Current CI does not run these host integration tests.
 
+For the app target’s `PluginPollingTests`, check out [anywhere-tapd-reminder](https://github.com/AnyWhereTools/anywhere-tapd-reminder) alongside the host repository. The test uses a local fixture and needs no personal token.
+
 ## Internationalization
 
 AnyWhere uses **String Catalogs** with **abstract keys** (English is the source language):

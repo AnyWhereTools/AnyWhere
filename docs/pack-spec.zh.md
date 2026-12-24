@@ -223,7 +223,7 @@ Xlog Decoder 的[清单](../examples/xlog-decoder-pack/manifest.json)将 `PRIVAT
 
 ### 后台轮询
 
-参考 [TAPD Bug 提醒](../examples/tapd-reminder/README.zh.md)。使用 schema 5、`uiApiVersion: 1`，声明 `launcher`、`ui`、`contextMenu: false` 和 `polling` 能力，`commands.poll` 指向已声明的命令。轮询动作不导出 MCP。启用搜索入口并完成必填配置后，默认全天每 30 秒检查。关闭工具页面可继续运行，停用入口或退出宿主即停止。
+参考 [TAPD Bug 提醒](https://github.com/AnyWhereTools/anywhere-tapd-reminder/blob/main/README.zh.md)。使用 schema 5、`uiApiVersion: 1`，声明 `launcher`、`ui`、`contextMenu: false` 和 `polling` 能力，`commands.poll` 指向已声明的命令。轮询动作不导出 MCP。启用搜索入口并完成必填配置后，默认全天每 30 秒检查。关闭工具页面可继续运行，停用入口或退出宿主即停止。
 
 页面通过 `anywhere.polling.status()` 读取状态与 `config`，通过 `configure(config)` 保存完整配置。字段为 `enabled`、`interval`（30～180 整秒）、`limited`、`start` 和 `end`（本地午夜起的分钟数）、`weekdays`（周日 1 至周六 7）及非敏感的 `options` 对象。时段包含开始，不含结束，跨天按开始日计算。只声明一个密码字段时可用 `credentials()` 打开原生安全输入框。手动 `check()` 可在时段外运行。
 

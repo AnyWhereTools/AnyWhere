@@ -273,7 +273,7 @@ and [script](../examples/xlog-decoder-pack/actions/decode-xlog.zsh).
 
 ### Background polling
 
-See the [TAPD reminder pack](../examples/tapd-reminder/README.md). A schema 5 action with `uiApiVersion: 1`, a launcher, UI and `contextMenu: false` declares the `polling` capability and names a declared operation in `commands.poll`. Polling actions do not export MCP operations. With required settings present and the launcher enabled, the default is every 30 seconds, all day. Closing the page keeps polling active. Disabling the launcher or quitting the app stops it.
+See the [TAPD reminder pack](https://github.com/AnyWhereTools/anywhere-tapd-reminder). A schema 5 action with `uiApiVersion: 1`, a launcher, UI and `contextMenu: false` declares the `polling` capability and names a declared operation in `commands.poll`. Polling actions do not export MCP operations. With required settings present and the launcher enabled, the default is every 30 seconds, all day. Closing the page keeps polling active. Disabling the launcher or quitting the app stops it.
 
 Use `anywhere.polling.status()` to read the status and `config`, then `configure(config)` to save all fields. These are `enabled`, `interval` (30–180 whole seconds), `limited`, `start` and `end` (minutes since local midnight), `weekdays` (Sunday 1 through Saturday 7) and a non-sensitive `options` object. Windows include the start and exclude the end. Overnight windows belong to the starting weekday. For a single password setting, `credentials()` opens a native secure field. Manual `check()` works outside the window.
 

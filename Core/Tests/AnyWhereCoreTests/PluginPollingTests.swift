@@ -54,10 +54,17 @@ final class PluginPollingTests: XCTestCase {
         XCTAssertEqual(try store.polling().interval, 180)
     }
 
-    func testActualPackAndCapabilityGuard() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("examples/tapd-reminder")
-        var pack = try PackSnapshot.read(in: root).manifest
+    func testPollingCapabilityGuard() throws {
+        let manifest = #"""
+        {"schemaVersion":5,"uiApiVersion":1,"name":"Polling","actions":[{
+          "id":"poll","title":"Poll","contextMenu":false,"launcher":{"keywords":["poll"]},
+          "ui":{"entry":"index.html"},"capabilities":["polling"],
+          "commands":{"entry":"worker.html","storageKeys":[],"poll":"check","operations":{
+            "check":{"description":"Check","inputSchema":{"type":"object"},"readOnly":false}
+          }}
+        }]}
+        """#
+        var pack = try PackManifest.decode(Data(manifest.utf8))
         try pack.validate()
         pack.actions[0].capabilities.removeAll { $0 == .polling }
         XCTAssertThrowsError(try pack.validate())

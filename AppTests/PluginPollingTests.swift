@@ -7,16 +7,19 @@ import AnyWhereCore
 final class PluginPollingTests: XCTestCase {
     func testTAPDPageBackgroundCommandAndRevocation() async throws {
         let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("examples/tapd-reminder")
+            .deletingLastPathComponent().appendingPathComponent("anywhere-tapd-reminder")
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.copyItem(at: source, to: root)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        for name in ["manifest.json", "index.html", "ui.js", "worker.html", "worker.js", "request.zsh"] {
+            try FileManager.default.copyItem(at: source.appendingPathComponent(name), to: root.appendingPathComponent(name))
+        }
         let pack = "test-poll-" + UUID().uuidString, id = UUID()
         let runtime = PluginCommandRuntime()
         let services = PluginServices(namespace: "test.poll.\(id).")
         defer {
             runtime.reconcile([], services: services)
             services.reconcile([])
-            try? FileManager.default.removeItem(at: root)
             try? FileManager.default.removeItem(at: PackManager.dataDirectory(pack))
         }
         var definition = try PackSnapshot.read(in: root).manifest.actions[0]
